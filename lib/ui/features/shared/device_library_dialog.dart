@@ -228,7 +228,7 @@ class _DeviceLibraryDialogState extends State<DeviceLibraryDialog> {
                   deviceType: selectedCategory,
                   vendor: vendorCtrl.text.trim().isNotEmpty ? vendorCtrl.text.trim() : null,
                   notes: notesCtrl.text.trim().isNotEmpty ? notesCtrl.text.trim() : null,
-                  sourceApp: 'net_services',
+                  sourceApp: 'service_scout',
                   createdAt: existing?.createdAt ?? DateTime.now(),
                   updatedAt: DateTime.now(),
                 );

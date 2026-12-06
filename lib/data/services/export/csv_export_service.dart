@@ -62,7 +62,7 @@ class CsvExportService {
         baseDir = downloads;
       }
     }
-    final exportDir = Directory('${baseDir.path}${Platform.pathSeparator}net_services_exports');
+    final exportDir = Directory('${baseDir.path}${Platform.pathSeparator}service_scout_exports');
     if (!await exportDir.exists()) {
       await exportDir.create(recursive: true);
     }

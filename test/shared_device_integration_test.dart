@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:network_suite_shared/network_suite_shared.dart';
-import 'package:net_services/data/services/device/mac_address_helper.dart';
-import 'package:net_services/data/services/dhcp/dhcp_lease_manager.dart';
-import 'package:net_services/domain/models/dhcp_config.dart';
-import 'package:net_services/domain/models/dhcp_static_reservation.dart';
-import 'package:net_services/domain/models/wol_device.dart';
+import 'package:service_scout/data/services/device/mac_address_helper.dart';
+import 'package:service_scout/data/services/dhcp/dhcp_lease_manager.dart';
+import 'package:service_scout/domain/models/dhcp_config.dart';
+import 'package:service_scout/domain/models/dhcp_static_reservation.dart';
+import 'package:service_scout/domain/models/wol_device.dart';
 
 void main() {
-  group('Shared Device Library & Net-Services Integration Tests', () {
+  group('Shared Device Library & Service Scout Integration Tests', () {
     setUp(() async {
       // Initialize an in-memory SharedDeviceDatabase for isolated testing
       await SharedDeviceDatabase.instance.init(dbPath: ':memory:');
@@ -27,7 +27,7 @@ void main() {
           name: "Tom's Gaming Rig",
           vendor: 'ASUSTeK',
           deviceType: 'pc',
-          sourceApp: 'net-services',
+          sourceApp: 'service_scout',
           createdAt: now,
           updatedAt: now,
         ),

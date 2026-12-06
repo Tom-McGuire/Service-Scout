@@ -1,5 +1,5 @@
-name: net_services
-description: "A desktop network services suite featuring DHCP, DNS, and NTP servers."
+name: service_scout
+description: "Service Scout — Portable desktop network services suite featuring DHCP, DNS, NTP, Wake-on-LAN, and mDNS discovery."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.8.4+1
+version: 0.8.5+1
 
 environment:
   sdk: ^3.13.3
@@ -42,6 +42,7 @@ dependencies:
       ref: main
   sqlite3: ^3.7.1
   material_ui: any
+  url_launcher: ^6.3.3
 dev_dependencies:
   flutter_test:
     sdk: flutter

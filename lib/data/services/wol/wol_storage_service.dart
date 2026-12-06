@@ -30,35 +30,35 @@ class WolStorageService {
     if (Platform.isWindows) {
       final appData = Platform.environment['APPDATA'];
       if (appData != null && appData.isNotEmpty) {
-        return '$appData\\net_services';
+        return '$appData\\service_scout';
       }
     } else if (Platform.isLinux) {
       final sudoUser = Platform.environment['SUDO_USER'];
       if (sudoUser != null && sudoUser.isNotEmpty && sudoUser != 'root') {
         final sudoHome = Directory('/home/$sudoUser');
         if (sudoHome.existsSync()) {
-          return '/home/$sudoUser/.config/net_services';
+          return '/home/$sudoUser/.config/service_scout';
         }
       }
       final xdgConfig = Platform.environment['XDG_CONFIG_HOME'];
       if (xdgConfig != null && xdgConfig.isNotEmpty) {
-        return '$xdgConfig/net_services';
+        return '$xdgConfig/service_scout';
       }
       final home = Platform.environment['HOME'];
       if (home != null && home.isNotEmpty) {
-        return '$home/.config/net_services';
+        return '$home/.config/service_scout';
       }
     } else if (Platform.isMacOS) {
       final sudoUser = Platform.environment['SUDO_USER'];
       if (sudoUser != null && sudoUser.isNotEmpty && sudoUser != 'root') {
         final sudoHome = Directory('/Users/$sudoUser');
         if (sudoHome.existsSync()) {
-          return '/Users/$sudoUser/Library/Application Support/net_services';
+          return '/Users/$sudoUser/Library/Application Support/service_scout';
         }
       }
       final home = Platform.environment['HOME'];
       if (home != null && home.isNotEmpty) {
-        return '$home/Library/Application Support/net_services';
+        return '$home/Library/Application Support/service_scout';
       }
     }
     return '.';

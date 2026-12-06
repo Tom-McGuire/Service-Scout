@@ -5,6 +5,7 @@ import '../../../theme/app_theme.dart';
 import '../../../widgets/guided_tour_overlay.dart';
 import '../../dhcp/views/dhcp_service_panel.dart';
 import '../../dns/views/dns_service_panel.dart';
+import '../../mdns/views/mdns_discovery_panel.dart';
 import '../../ntp/views/ntp_service_panel.dart';
 import '../../shared/log_detail_panel.dart';
 import '../../wol/views/wol_service_panel.dart';
@@ -36,7 +37,7 @@ class _NetworkServicesScreenState extends State<NetworkServicesScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _tabController = TabController(
-      length: 5,
+      length: 6,
       vsync: this,
       animationDuration: Duration.zero,
     );
@@ -83,7 +84,7 @@ class _NetworkServicesScreenState extends State<NetworkServicesScreen>
         description:
             'Monitor real-time DHCPDISCOVER/DHCPACK transactions, DNS queries, NTP time sync replies, and Wake-on-LAN packets. Select any row to inspect full details.',
         onStepEnter: () {
-          _jumpToTab(4);
+          _jumpToTab(5);
           if (vm.selectedLog == null && vm.filteredLogs.isNotEmpty) {
             vm.selectLog(vm.filteredLogs.first);
           }
@@ -204,6 +205,31 @@ class _NetworkServicesScreenState extends State<NetworkServicesScreen>
                   ),
                 ),
                 Tab(
+                  icon: const Icon(Icons.radar_outlined, size: 18),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('mDNS Discovery'),
+                      if (vm.mdnsStatus.isRunning) ...[
+                        const SizedBox(width: 6),
+                        _indicator(AppTheme.success),
+                      ],
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          vm.mdnsServices.length.toString(),
+                          style: TextStyle(fontSize: 10, color: AppTheme.textSecondary),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Tab(
                   icon: const Icon(Icons.list_alt_outlined, size: 18),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -237,6 +263,7 @@ class _NetworkServicesScreenState extends State<NetworkServicesScreen>
                   const NtpServicePanel(),
                   DnsServicePanel(key: _dnsPanelKey),
                   const WakeOnLanPanel(),
+                  const MdnsDiscoveryPanel(),
                   ActivityLogTableView(key: _activityLogKey),
                 ],
               ),

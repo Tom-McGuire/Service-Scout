@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
-import 'package:net_services/domain/models/service_log_record.dart';
+import 'package:service_scout/domain/models/service_log_record.dart';
 import 'package:provider/provider.dart';
 import '../../../theme/app_theme.dart';
 import '../view_models/network_services_view_model.dart';
@@ -33,6 +33,8 @@ class ActivityLogTableView extends StatelessWidget {
               _filterChip(context, vm, 'DNS', 'DNS'),
               const SizedBox(width: 6),
               _filterChip(context, vm, 'WOL', 'WOL'),
+              const SizedBox(width: 6),
+              _filterChip(context, vm, 'mDNS', 'mDNS'),
               const Spacer(),
 
               // Search field
@@ -195,6 +197,8 @@ class ActivityLogTableView extends StatelessWidget {
         return dark ? Colors.purpleAccent : const Color(0xFF7C3AED);
       case ServiceType.wol:
         return dark ? Colors.cyanAccent : const Color(0xFF0891B2);
+      case ServiceType.mdns:
+        return dark ? Colors.greenAccent : const Color(0xFF059669);
     }
   }
 

@@ -1,10 +1,10 @@
-# Network Services (Net-Services)
+# Service Scout
 
 A portable, cross-platform local network services utility desktop application built with **Flutter Desktop** (Linux, Windows, macOS).
 
-Part of the **Network Services Family** alongside [Syslog Server](https://github.com/Tom-McGuire/Syslog-Server) and [Packet Inspector](https://github.com/Tom-McGuire/Packet-Inspector).
+Part of the **Network Suite** alongside [Syslog Server](https://github.com/Tom-McGuire/Syslog-Server) and [Packet Inspector](https://github.com/Tom-McGuire/Packet-Inspector).
 
-Designed for network engineers, embedded/IoT developers, system administrators, and testers who need to quickly spin up, configure, and monitor essential network services (**DHCP Server**, **Network Time / NTP Server**, **DNS Server**, and **Wake-on-LAN**) on demand with zero external dependencies.
+Designed for network engineers, embedded/IoT developers, system administrators, and testers who need to quickly spin up, configure, and monitor essential network services (**DHCP Server**, **Network Time / NTP Server**, **DNS Server**, **Wake-on-LAN**, and **Passive mDNS / Bonjour Discovery**) on demand with zero external dependencies.
 
 ---
 
@@ -46,8 +46,13 @@ Designed for network engineers, embedded/IoT developers, system administrators, 
 - **ARP IP-to-MAC Resolver**: Enter the IP address of any online host on the local subnet to automatically query the system ARP cache and resolve its hardware MAC address.
 - **Persistent Device Profiles**: Label and save machines with persistent local JSON storage (`wol_devices.json`) and instant one-click wake triggers.
 
+### 📡 Passive mDNS / Bonjour Service Discovery
+- **Zero-Config Multicast Monitor**: Passively binds to `224.0.0.251:5353` on the selected network interface to discover advertised `.local` hostnames and DNS-SD services (`_sacn._udp`, `_artnet._udp`, `_dante._udp`, `_http._tcp`, `_smb._tcp`) with zero external dependencies.
+- **Full DNS-SD Decoding**: Parses `PTR`, `SRV`, `TXT`, and `A` resource records with DNS compression pointer support, displaying live service instances, ports, IPv4 addresses, and `TXT` key-value metadata.
+- **1-Click DNS Promotion**: Search and filter discovered services, then click **Import to DNS** to pin any `.local` hostname and IPv4 address directly into the local DNS Server table.
+
 ### 📊 Unified Activity Log & Event Inspector
-- Unified chronological log stream across all services with search and filtering (`ALL`, `DHCP`, `NTP`, `DNS`, `WOL`).
+- Unified chronological log stream across all services with search and filtering (`ALL`, `DHCP`, `NTP`, `DNS`, `WOL`, `mDNS`).
 - **Resizable Event Inspector Panel**: Vertically resizable bottom inspector with drag handle, maximize/restore toggle, and persistent height. Click any log entry or lease to inspect raw packet fields, timestamps, client addresses, and transaction details.
 - **Export**: One-click export of captured logs to **CSV** or **JSON**.
 
@@ -66,7 +71,7 @@ Designed for network engineers, embedded/IoT developers, system administrators, 
 These tools are free and independent projects and are not yet code-signed with expensive commercial certificates:
 
 - **Windows**: If SmartScreen appears, click "More info" &rarr; "Run anyway".
-- **macOS**: Right-click the `.app` file, select **Open**, and confirm the prompt (or run `xattr -c NetServices.app` in Terminal).
+- **macOS**: Right-click the `.app` file, select **Open**, and confirm the prompt (or run `xattr -c "Service Scout.app"` in Terminal).
 
 ### Prerequisites
 - [Flutter SDK](https://flutter.dev) (version 3.13+ or higher)
@@ -76,8 +81,8 @@ These tools are free and independent projects and are not yet code-signed with e
 
 ```bash
 # Clone the repository
-git clone https://github.com/Tom-McGuire/Net-Services.git
-cd Net-Services
+git clone https://github.com/Tom-McGuire/Service-Scout.git
+cd Service-Scout
 
 # Get dependencies
 flutter pub get
@@ -97,11 +102,11 @@ Binding standard ports (**53**, **67**, **123**) requires elevated privileges on
 
 1. **Option A (Recommended for production/root)**:
    ```bash
-   sudo ./build/linux/x64/release/bundle/net_services
+   sudo ./build/linux/x64/release/bundle/service_scout
    ```
 2. **Option B (Linux capability without root)**:
    ```bash
-   sudo setcap 'cap_net_bind_service=+ep' build/linux/x64/release/bundle/net_services
+   sudo setcap 'cap_net_bind_service=+ep' build/linux/x64/release/bundle/service_scout
    ```
 3. **Option C (Unprivileged testing)**:
    Use the built-in preset dropdown in each service to select unprivileged test ports:
@@ -114,7 +119,7 @@ On Windows, the built-in **Windows Time** system service (`w32time`) runs by def
 - If you encounter `SocketException: (OS Error: errno = 10013)` when starting NTP on port 123:
   1. Open Command Prompt or PowerShell as **Administrator**.
   2. Run: `net stop w32time` (or `Stop-Service w32time`) to release UDP port 123.
-  3. Return to Net-Services and click **Start NTP**.
+  3. Return to Service Scout and click **Start NTP**.
   4. (Optional) When finished, run `net start w32time` to resume standard Windows time synchronization.
 - Alternatively, you can test without stopping the service by switching NTP to the unprivileged test preset port **`1123`**.
 

@@ -1,18 +1,18 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:net_services/data/repositories/network_services_repository.dart';
-import 'package:net_services/data/services/storage/settings_storage_service.dart';
-import 'package:net_services/data/services/wol/wol_storage_service.dart';
-import 'package:net_services/domain/models/network_interface_info.dart';
-import 'package:net_services/main.dart';
-import 'package:net_services/ui/features/dashboard/view_models/network_services_view_model.dart';
-import 'package:net_services/ui/features/dashboard/views/activity_log_table_view.dart';
-import 'package:net_services/ui/features/dhcp/views/dhcp_service_panel.dart';
-import 'package:net_services/ui/features/dns/views/dns_service_panel.dart';
-import 'package:net_services/ui/features/shared/log_detail_panel.dart';
-import 'package:net_services/ui/theme/app_theme.dart';
-import 'package:net_services/ui/widgets/guided_tour_overlay.dart';
+import 'package:service_scout/data/repositories/network_services_repository.dart';
+import 'package:service_scout/data/services/storage/settings_storage_service.dart';
+import 'package:service_scout/data/services/wol/wol_storage_service.dart';
+import 'package:service_scout/domain/models/network_interface_info.dart';
+import 'package:service_scout/main.dart';
+import 'package:service_scout/ui/features/dashboard/view_models/network_services_view_model.dart';
+import 'package:service_scout/ui/features/dashboard/views/activity_log_table_view.dart';
+import 'package:service_scout/ui/features/dhcp/views/dhcp_service_panel.dart';
+import 'package:service_scout/ui/features/dns/views/dns_service_panel.dart';
+import 'package:service_scout/ui/features/shared/log_detail_panel.dart';
+import 'package:service_scout/ui/theme/app_theme.dart';
+import 'package:service_scout/ui/widgets/guided_tour_overlay.dart';
 import 'package:network_suite_shared/network_suite_shared.dart';
 
 void main() {

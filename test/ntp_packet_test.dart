@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_services/data/services/ntp/ntp_packet_parser.dart';
+import 'package:service_scout/data/services/ntp/ntp_packet_parser.dart';
 
 void main() {
   group('NTP Packet Parser Tests', () {

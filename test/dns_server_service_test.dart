@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_services/data/services/dns/dns_server_service.dart';
-import 'package:net_services/domain/models/dhcp_lease.dart';
-import 'package:net_services/domain/models/dns_record.dart';
+import 'package:service_scout/data/services/dns/dns_server_service.dart';
+import 'package:service_scout/domain/models/dhcp_lease.dart';
+import 'package:service_scout/domain/models/dns_record.dart';
 
 void main() {
   group('DnsServerService Live Tests', () {

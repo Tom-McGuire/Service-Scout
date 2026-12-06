@@ -1,4 +1,4 @@
-enum ServiceType { dns, ntp, dhcp, system, wol }
+enum ServiceType { dns, ntp, dhcp, system, wol, mdns }
 enum LogSeverity { info, warning, error, success }
 
 class ServiceLogRecord {
@@ -34,6 +34,8 @@ class ServiceLogRecord {
         return 'SYSTEM';
       case ServiceType.wol:
         return 'WOL';
+      case ServiceType.mdns:
+        return 'mDNS';
     }
   }
 }

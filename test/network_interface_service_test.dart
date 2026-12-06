@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_services/data/services/network/network_interface_service.dart';
-import 'package:net_services/domain/models/network_interface_info.dart';
+import 'package:service_scout/data/services/network/network_interface_service.dart';
+import 'package:service_scout/domain/models/network_interface_info.dart';
 
 void main() {
   group('NetworkInterfaceService Tests', () {

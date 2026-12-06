@@ -19,7 +19,7 @@ class GlobalErrorBanner extends StatelessWidget {
     }
     if (Platform.isWindows &&
         (errorMessage.contains('10013') || errorMessage.contains('forbidden'))) {
-      return 'Tip (Windows): Socket access forbidden (error 10013). Run Net-Services as Administrator or check if another application is holding this port.';
+      return 'Tip (Windows): Socket access forbidden (error 10013). Run Service Scout as Administrator or check if another application is holding this port.';
     }
     return 'Tip: Binding ports < 1024 requires root/sudo permissions on Linux. Either launch with sudo, or test using unprivileged ports (DNS: 5353, NTP: 1123, DHCP: 6767).';
   }

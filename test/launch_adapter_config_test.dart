@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:ui' show Size;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_services/data/repositories/network_services_repository.dart';
-import 'package:net_services/data/services/storage/settings_storage_service.dart';
-import 'package:net_services/data/services/wol/wol_storage_service.dart';
-import 'package:net_services/domain/models/launch_adapter_config.dart';
-import 'package:net_services/domain/models/network_interface_info.dart';
-import 'package:net_services/main.dart';
-import 'package:net_services/ui/features/dashboard/view_models/network_services_view_model.dart';
-import 'package:net_services/ui/features/dashboard/views/top_control_bar.dart';
+import 'package:service_scout/data/repositories/network_services_repository.dart';
+import 'package:service_scout/data/services/storage/settings_storage_service.dart';
+import 'package:service_scout/data/services/wol/wol_storage_service.dart';
+import 'package:service_scout/domain/models/launch_adapter_config.dart';
+import 'package:service_scout/domain/models/network_interface_info.dart';
+import 'package:service_scout/main.dart';
+import 'package:service_scout/ui/features/dashboard/view_models/network_services_view_model.dart';
+import 'package:service_scout/ui/features/dashboard/views/top_control_bar.dart';
 import 'package:provider/provider.dart';
 
 const _eth0 = NetworkInterfaceInfo(

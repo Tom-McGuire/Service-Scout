@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
-import 'package:net_services/domain/models/dns_record.dart';
+import 'package:service_scout/domain/models/dns_record.dart';
 import 'package:provider/provider.dart';
 import '../../../theme/app_theme.dart';
 import '../../dashboard/view_models/network_services_view_model.dart';

@@ -1,11 +1,16 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:net_services/domain/models/network_interface_info.dart';
+import 'package:service_scout/domain/models/network_interface_info.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../theme/app_theme.dart';
 import '../../shared/device_library_dialog.dart';
 import '../view_models/network_services_view_model.dart';
 
 class TopControlBar extends StatelessWidget {
+  static final Uri _userManualUri = Uri.parse(
+    'https://github.com/Tom-McGuire/Service-Scout/blob/main/USER_MANUAL.pdf',
+  );
+
   final GlobalKey? zone2Key;
   final GlobalKey? zone3Key;
   final GlobalKey? exitDemoKey;
@@ -16,6 +21,25 @@ class TopControlBar extends StatelessWidget {
     this.zone3Key,
     this.exitDemoKey,
   });
+
+  Future<void> _openUserManual(BuildContext context) async {
+    bool ok = false;
+    try {
+      ok = await launchUrl(
+        _userManualUri,
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {
+      ok = false;
+    }
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not open $_userManualUri in browser.'),
+        ),
+      );
+    }
+  }
 
   Future<void> _handleStartAll(BuildContext context, NetworkServicesViewModel vm) async {
     final iface = vm.selectedInterface?.name ?? 'Default';
@@ -79,7 +103,7 @@ class TopControlBar extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final availWidth = constraints.maxWidth.isFinite ? constraints.maxWidth : 1280.0;
-          const minRequiredWidth = 1360.0;
+          const minRequiredWidth = 1500.0;
           final contentWidth = availWidth > (minRequiredWidth + 32)
               ? (availWidth - 32)
               : minRequiredWidth;
@@ -121,7 +145,7 @@ class TopControlBar extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'NETWORK SERVICES',
+                        'SERVICE SCOUT',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -130,7 +154,7 @@ class TopControlBar extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'DHCP • DNS • NTP • WOL',
+                        'DHCP • DNS • NTP • WOL • mDNS',
                         style: TextStyle(fontSize: 10, color: AppTheme.textSecondary),
                       ),
                     ],
@@ -375,6 +399,14 @@ class TopControlBar extends StatelessWidget {
                         ],
                       ),
                     ),
+                  ),
+                  const SizedBox(width: 6),
+                  IconButton(
+                    icon: const Icon(Icons.help_outline, size: 18),
+                    tooltip: 'User Manual (PDF)',
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                    onPressed: () => _openUserManual(context),
                   ),
                 ],
               ),

@@ -85,8 +85,8 @@ class SharedDeviceHelper {
           name: newName.trim().isNotEmpty ? newName.trim() : 'Device $normalized',
           vendor: cleanVendor,
           deviceType: category.key,
-          notes: 'Discovered by net-services',
-          sourceApp: 'net-services',
+          notes: 'Discovered by Service Scout',
+          sourceApp: 'service_scout',
           createdAt: DateTime.now(),
           updatedAt: DateTime.now(),
         ));
@@ -126,8 +126,8 @@ class SharedDeviceHelper {
         name: defaultName,
         vendor: cleanVendor,
         deviceType: category.key,
-        notes: notes ?? 'Discovered by net-services DHCP server',
-        sourceApp: 'net-services',
+        notes: notes ?? 'Discovered by Service Scout DHCP server',
+        sourceApp: 'service_scout',
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );

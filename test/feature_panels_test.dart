@@ -1,17 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_services/data/repositories/network_services_repository.dart';
-import 'package:net_services/data/services/storage/settings_storage_service.dart';
-import 'package:net_services/data/services/wol/wol_storage_service.dart';
-import 'package:net_services/domain/models/service_log_record.dart';
-import 'package:net_services/domain/models/wol_device.dart';
-import 'package:net_services/ui/features/dashboard/view_models/network_services_view_model.dart';
-import 'package:net_services/ui/features/dashboard/views/activity_log_table_view.dart';
-import 'package:net_services/ui/features/dashboard/views/global_error_banner.dart';
-import 'package:net_services/ui/features/dns/views/dns_service_panel.dart';
-import 'package:net_services/ui/features/ntp/views/ntp_service_panel.dart';
-import 'package:net_services/ui/features/shared/port_input_field.dart';
-import 'package:net_services/ui/features/wol/views/wol_service_panel.dart';
+import 'package:service_scout/data/repositories/network_services_repository.dart';
+import 'package:service_scout/data/services/storage/settings_storage_service.dart';
+import 'package:service_scout/data/services/wol/wol_storage_service.dart';
+import 'package:service_scout/domain/models/service_log_record.dart';
+import 'package:service_scout/domain/models/wol_device.dart';
+import 'package:service_scout/ui/features/dashboard/view_models/network_services_view_model.dart';
+import 'package:service_scout/ui/features/dashboard/views/activity_log_table_view.dart';
+import 'package:service_scout/ui/features/dashboard/views/global_error_banner.dart';
+import 'package:service_scout/ui/features/dns/views/dns_service_panel.dart';
+import 'package:service_scout/ui/features/ntp/views/ntp_service_panel.dart';
+import 'package:service_scout/ui/features/shared/port_input_field.dart';
+import 'package:service_scout/ui/features/wol/views/wol_service_panel.dart';
 import 'package:provider/provider.dart';
 
 Widget _buildTestApp(Widget child, NetworkServicesViewModel vm) {

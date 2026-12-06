@@ -2,14 +2,14 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_services/data/services/dhcp/dhcp_lease_manager.dart';
-import 'package:net_services/data/services/dhcp/dhcp_packet_parser.dart';
-import 'package:net_services/data/services/dns/dns_packet_parser.dart';
-import 'package:net_services/data/services/dns/dns_server_service.dart';
-import 'package:net_services/data/services/export/csv_export_service.dart';
-import 'package:net_services/domain/models/dhcp_config.dart';
-import 'package:net_services/domain/models/dns_record.dart';
-import 'package:net_services/domain/models/service_log_record.dart';
+import 'package:service_scout/data/services/dhcp/dhcp_lease_manager.dart';
+import 'package:service_scout/data/services/dhcp/dhcp_packet_parser.dart';
+import 'package:service_scout/data/services/dns/dns_packet_parser.dart';
+import 'package:service_scout/data/services/dns/dns_server_service.dart';
+import 'package:service_scout/data/services/export/csv_export_service.dart';
+import 'package:service_scout/domain/models/dhcp_config.dart';
+import 'package:service_scout/domain/models/dns_record.dart';
+import 'package:service_scout/domain/models/service_log_record.dart';
 
 void main() {
   group('Security & Vulnerability Fix Verification Tests', () {

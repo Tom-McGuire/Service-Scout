@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_services/data/repositories/network_services_repository.dart';
-import 'package:net_services/data/services/wol/wol_storage_service.dart';
-import 'package:net_services/domain/models/service_status.dart';
-import 'package:net_services/ui/features/dashboard/view_models/network_services_view_model.dart';
+import 'package:service_scout/data/repositories/network_services_repository.dart';
+import 'package:service_scout/data/services/wol/wol_storage_service.dart';
+import 'package:service_scout/domain/models/service_status.dart';
+import 'package:service_scout/ui/features/dashboard/view_models/network_services_view_model.dart';
 
 void main() {
   group('Lifecycle and Shutdown Verification Tests', () {

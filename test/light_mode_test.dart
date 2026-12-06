@@ -2,16 +2,16 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:net_services/data/repositories/network_services_repository.dart';
-import 'package:net_services/data/services/storage/settings_storage_service.dart';
-import 'package:net_services/data/services/wol/wol_storage_service.dart';
-import 'package:net_services/domain/models/dns_record.dart';
-import 'package:net_services/domain/models/network_interface_info.dart';
-import 'package:net_services/domain/models/wol_device.dart';
-import 'package:net_services/main.dart';
-import 'package:net_services/ui/features/dashboard/view_models/network_services_view_model.dart';
-import 'package:net_services/ui/features/shared/device_library_dialog.dart';
-import 'package:net_services/ui/theme/app_theme.dart';
+import 'package:service_scout/data/repositories/network_services_repository.dart';
+import 'package:service_scout/data/services/storage/settings_storage_service.dart';
+import 'package:service_scout/data/services/wol/wol_storage_service.dart';
+import 'package:service_scout/domain/models/dns_record.dart';
+import 'package:service_scout/domain/models/network_interface_info.dart';
+import 'package:service_scout/domain/models/wol_device.dart';
+import 'package:service_scout/main.dart';
+import 'package:service_scout/ui/features/dashboard/view_models/network_services_view_model.dart';
+import 'package:service_scout/ui/features/shared/device_library_dialog.dart';
+import 'package:service_scout/ui/theme/app_theme.dart';
 import 'package:network_suite_shared/network_suite_shared.dart';
 
 void main() {
@@ -91,7 +91,7 @@ void main() {
       'SharedDeviceDatabaseThemeExt persists theme mode across instances on disk',
       () async {
         final tempDir = await Directory.systemTemp.createTemp(
-          'net_services_theme_test_',
+          'service_scout_theme_test_',
         );
         final dbWriter = SharedDeviceDatabase();
         final dbReader = SharedDeviceDatabase();
@@ -175,11 +175,11 @@ void main() {
         );
         expect(materialApp.themeMode, ThemeMode.light);
 
-        final titleText = tester.widget<Text>(find.text('NETWORK SERVICES'));
+        final titleText = tester.widget<Text>(find.text('SERVICE SCOUT'));
         expect(titleText.style?.color, const Color(0xFF111827));
 
         final subtitleText =
-            tester.widget<Text>(find.text('DHCP • DNS • NTP • WOL'));
+            tester.widget<Text>(find.text('DHCP • DNS • NTP • WOL • mDNS'));
         expect(subtitleText.style?.color, const Color(0xFF4B5563));
 
         // Verify Load Demo opens Light Mode tour and End Demo exits cleanly,
@@ -265,7 +265,7 @@ void main() {
       );
       expect(materialApp.themeMode, ThemeMode.dark);
 
-      final titleText = tester.widget<Text>(find.text('NETWORK SERVICES'));
+      final titleText = tester.widget<Text>(find.text('SERVICE SCOUT'));
       expect(titleText.style?.color, const Color(0xFFE0E0E0));
     });
 
@@ -293,7 +293,7 @@ void main() {
           ThemeMode.dark,
         );
         expect(
-          tester.widget<Text>(find.text('NETWORK SERVICES')).style?.color,
+          tester.widget<Text>(find.text('SERVICE SCOUT')).style?.color,
           const Color(0xFFE0E0E0),
         );
 
@@ -312,7 +312,7 @@ void main() {
           ThemeMode.light,
         );
         expect(
-          tester.widget<Text>(find.text('NETWORK SERVICES')).style?.color,
+          tester.widget<Text>(find.text('SERVICE SCOUT')).style?.color,
           const Color(0xFF111827),
         );
         expect(viewModel.dnsRecords.length, equals(recordCountBefore));
@@ -327,7 +327,7 @@ void main() {
           ThemeMode.dark,
         );
         expect(
-          tester.widget<Text>(find.text('NETWORK SERVICES')).style?.color,
+          tester.widget<Text>(find.text('SERVICE SCOUT')).style?.color,
           const Color(0xFFE0E0E0),
         );
         expect(viewModel.dnsRecords.length, equals(recordCountBefore));

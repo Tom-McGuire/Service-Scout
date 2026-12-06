@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_services/data/services/ntp/ntp_server_service.dart';
+import 'package:service_scout/data/services/ntp/ntp_server_service.dart';
 
 void main() {
   group('NtpServerService Live Socket Tests', () {

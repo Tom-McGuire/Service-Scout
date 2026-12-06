@@ -11,6 +11,7 @@ import '../../../../domain/models/dhcp_lease.dart';
 import '../../../../domain/models/dhcp_static_reservation.dart';
 import '../../../../domain/models/dns_record.dart';
 import '../../../../domain/models/launch_adapter_config.dart';
+import '../../../../domain/models/mdns_service_entry.dart';
 import '../../../../domain/models/network_interface_info.dart';
 import '../../../../domain/models/service_log_record.dart';
 import '../../../../domain/models/service_status.dart';
@@ -47,6 +48,8 @@ class NetworkServicesViewModel extends ChangeNotifier {
   StreamSubscription? _ntpSub;
   StreamSubscription? _dhcpSub;
   StreamSubscription? _leaseSub;
+  StreamSubscription? _mdnsStatusSub;
+  StreamSubscription? _mdnsServicesSub;
   StreamSubscription? _wolSub;
   StreamSubscription? _sharedDbSub;
 
@@ -76,11 +79,13 @@ class NetworkServicesViewModel extends ChangeNotifier {
   ServiceStatus get dnsStatus => _repository.dnsStatus;
   ServiceStatus get ntpStatus => _repository.ntpStatus;
   ServiceStatus get dhcpStatus => _repository.dhcpStatus;
+  ServiceStatus get mdnsStatus => _repository.mdnsStatus;
 
   DhcpConfig get dhcpConfig => _dhcpConfig;
   List<DhcpLease> get dhcpLeases => _repository.dhcpLeases;
   List<DnsRecord> get dnsRecords => _repository.dnsRecords;
   String? get upstreamDnsIp => _repository.upstreamDnsIp;
+  List<MdnsServiceEntry> get mdnsServices => _repository.mdnsServices;
   List<WolDevice> get wolDevices => _repository.wolDevices;
 
   ServiceLogRecord? get selectedLog => _selectedLog;
@@ -90,7 +95,10 @@ class NetworkServicesViewModel extends ChangeNotifier {
   DateTime get currentTime => DateTime.now();
 
   bool get isAnyServiceRunning =>
-      dnsStatus.isRunning || ntpStatus.isRunning || dhcpStatus.isRunning;
+      dnsStatus.isRunning ||
+      ntpStatus.isRunning ||
+      dhcpStatus.isRunning ||
+      mdnsStatus.isRunning;
   bool get isDemoMode => _isDemoMode;
 
   String? get activeErrorMessage {
@@ -98,6 +106,7 @@ class NetworkServicesViewModel extends ChangeNotifier {
     if (dnsStatus.hasError) return 'DNS: ${dnsStatus.lastError}';
     if (ntpStatus.hasError) return 'NTP: ${ntpStatus.lastError}';
     if (dhcpStatus.hasError) return 'DHCP: ${dhcpStatus.lastError}';
+    if (mdnsStatus.hasError) return 'mDNS: ${mdnsStatus.lastError}';
     return null;
   }
 
@@ -186,6 +195,8 @@ class NetworkServicesViewModel extends ChangeNotifier {
       notifyListeners();
     });
     _wolSub = _repository.wolDevicesStream.listen((_) => notifyListeners());
+    _mdnsStatusSub = _repository.mdnsStatusStream.listen((_) => notifyListeners());
+    _mdnsServicesSub = _repository.mdnsServicesStream.listen((_) => notifyListeners());
 
     try {
       if (SharedDeviceDatabase.instance.isInitialized) {
@@ -255,6 +266,10 @@ class NetworkServicesViewModel extends ChangeNotifier {
     _selectedInterface = iface;
     if (!dhcpStatus.isRunning) {
       _applyInterfaceToDhcpDefaults(iface);
+    }
+    if (mdnsStatus.isRunning) {
+      final addr = InternetAddress.tryParse(iface.ip);
+      _repository.startMdns(bindAddress: addr ?? InternetAddress.anyIPv4);
     }
     _persistSettings();
     notifyListeners();
@@ -343,6 +358,75 @@ class NetworkServicesViewModel extends ChangeNotifier {
       ),
     ]);
 
+    // 3b. Sample mDNS / Bonjour discovered services (strictly in-memory)
+    _repository.setMdnsServicesInMemory([
+      MdnsServiceEntry(
+        id: 'foh-console._sacn._udp.local',
+        instanceName: 'FOH Lighting Console',
+        serviceType: '_sacn._udp.local',
+        hostname: 'foh-console.local',
+        ipAddress: '192.168.1.40',
+        port: 5568,
+        txtRecords: const {'model': 'MA3-Compact', 'universes': '1-8', 'fw': '2.1.1'},
+        firstSeen: now.subtract(const Duration(minutes: 4)),
+        lastSeen: now.subtract(const Duration(seconds: 3)),
+        packetCount: 14,
+        ttl: 120,
+      ),
+      MdnsServiceEntry(
+        id: 'stagebox-a._dante._udp.local',
+        instanceName: 'Stagebox A (Rio3224)',
+        serviceType: '_dante._udp.local',
+        hostname: 'stagebox-a.local',
+        ipAddress: '192.168.1.42',
+        port: 4440,
+        txtRecords: const {'mf': 'Yamaha', 'rate': '48000', 'channels': '32x16'},
+        firstSeen: now.subtract(const Duration(minutes: 3)),
+        lastSeen: now.subtract(const Duration(seconds: 6)),
+        packetCount: 11,
+        ttl: 120,
+      ),
+      MdnsServiceEntry(
+        id: 'led-wall-node._artnet._udp.local',
+        instanceName: 'LED Wall Node 01',
+        serviceType: '_artnet._udp.local',
+        hostname: 'led-wall-01.local',
+        ipAddress: '192.168.1.45',
+        port: 6454,
+        txtRecords: const {'net': '0', 'subnet': '1', 'ports': '4'},
+        firstSeen: now.subtract(const Duration(minutes: 2)),
+        lastSeen: now.subtract(const Duration(seconds: 9)),
+        packetCount: 7,
+        ttl: 120,
+      ),
+      MdnsServiceEntry(
+        id: 'synology-nas._smb._tcp.local',
+        instanceName: 'Backup Synology NAS',
+        serviceType: '_smb._tcp.local',
+        hostname: 'nas.local',
+        ipAddress: '192.168.1.50',
+        port: 445,
+        txtRecords: const {'model': 'DS923+', 'share': 'MediaBackup'},
+        firstSeen: now.subtract(const Duration(minutes: 5)),
+        lastSeen: now.subtract(const Duration(seconds: 12)),
+        packetCount: 18,
+        ttl: 4500,
+      ),
+      MdnsServiceEntry(
+        id: 'pihole-web._http._tcp.local',
+        instanceName: 'Pi-hole Admin UI',
+        serviceType: '_http._tcp.local',
+        hostname: 'pihole.local',
+        ipAddress: '192.168.1.102',
+        port: 80,
+        txtRecords: const {'path': '/admin', 'tls': 'false'},
+        firstSeen: now.subtract(const Duration(minutes: 1)),
+        lastSeen: now.subtract(const Duration(seconds: 15)),
+        packetCount: 5,
+        ttl: 120,
+      ),
+    ]);
+
     // 4. Sample protocol transaction logs across DHCP, DNS, NTP, and WOL
     _repository.setLogsImmediate([
       ServiceLogRecord(
@@ -416,6 +500,7 @@ class NetworkServicesViewModel extends ChangeNotifier {
     _repository.setDnsRecords(const []);
     _repository.clearDhcpLeases(silent: true);
     _repository.setWolDevicesInMemory(const []);
+    _repository.clearMdnsServices();
     _repository.clearLogs();
     _selectedLog = null;
     _logFilter = 'ALL';
@@ -591,6 +676,44 @@ class NetworkServicesViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // mDNS / Bonjour Discovery Operations
+  Future<void> toggleMdns() async {
+    if (mdnsStatus.isRunning) {
+      await _repository.stopMdns();
+    } else {
+      InternetAddress? addr;
+      if (_selectedInterface != null) {
+        addr = InternetAddress.tryParse(_selectedInterface!.ip);
+      }
+      await _repository.startMdns(bindAddress: addr ?? InternetAddress.anyIPv4);
+    }
+    notifyListeners();
+  }
+
+  void clearMdnsServices() {
+    _repository.clearMdnsServices();
+    notifyListeners();
+  }
+
+  /// Promotes a discovered mDNS `.local` host entry into the local DNS Server table.
+  bool importMdnsToDns(MdnsServiceEntry entry) {
+    if (!entry.canPromoteToDns) return false;
+    final domain = entry.hostname.trim();
+    final ip = entry.ipAddress!.trim();
+    addDnsRecord(DnsRecord(domain: domain, ip: ip));
+    _repository.logServiceEvent(
+      serviceType: ServiceType.mdns,
+      action: 'IMPORT_DNS',
+      summary: 'Promoted mDNS host $domain -> $ip to local DNS Server',
+      severity: LogSeverity.success,
+      details: 'Instance: ${entry.instanceName}\n'
+          'Service Type: ${entry.serviceType}\n'
+          'Hostname: $domain\n'
+          'IPv4 Address: $ip',
+    );
+    return true;
+  }
+
   // Wake-on-LAN (WOL) Operations
   Future<void> addWolDevice(WolDevice device) => _repository.addWolDevice(device);
   Future<void> updateWolDevice(WolDevice device) => _repository.updateWolDevice(device);
@@ -640,14 +763,14 @@ class NetworkServicesViewModel extends ChangeNotifier {
   Future<String?> exportCsv() async {
     if (_repository.logs.isEmpty) return null;
     final csv = CsvExportService.formatCsv(_repository.logs);
-    final filename = 'net_services_logs_${DateTime.now().millisecondsSinceEpoch}.csv';
+    final filename = 'service_scout_logs_${DateTime.now().millisecondsSinceEpoch}.csv';
     return CsvExportService.exportToFile(csv, filename);
   }
 
   Future<String?> exportJson() async {
     if (_repository.logs.isEmpty) return null;
     final json = CsvExportService.formatJson(_repository.logs);
-    final filename = 'net_services_logs_${DateTime.now().millisecondsSinceEpoch}.json';
+    final filename = 'service_scout_logs_${DateTime.now().millisecondsSinceEpoch}.json';
     return CsvExportService.exportToFile(json, filename);
   }
 
@@ -679,6 +802,8 @@ class NetworkServicesViewModel extends ChangeNotifier {
     _ntpSub?.cancel();
     _dhcpSub?.cancel();
     _leaseSub?.cancel();
+    _mdnsStatusSub?.cancel();
+    _mdnsServicesSub?.cancel();
     _wolSub?.cancel();
     _sharedDbSub?.cancel();
     _repository.dispose();

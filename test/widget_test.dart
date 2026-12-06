@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:network_suite_shared/network_suite_shared.dart';
-import 'package:net_services/data/repositories/network_services_repository.dart';
-import 'package:net_services/data/services/wol/wol_storage_service.dart';
-import 'package:net_services/domain/models/dhcp_static_reservation.dart';
-import 'package:net_services/domain/models/service_log_record.dart';
-import 'package:net_services/main.dart';
-import 'package:net_services/ui/features/dashboard/views/top_control_bar.dart';
-import 'package:net_services/ui/features/shared/device_library_dialog.dart';
-import 'package:net_services/ui/features/shared/log_detail_panel.dart';
+import 'package:service_scout/data/repositories/network_services_repository.dart';
+import 'package:service_scout/data/services/wol/wol_storage_service.dart';
+import 'package:service_scout/domain/models/dhcp_static_reservation.dart';
+import 'package:service_scout/domain/models/service_log_record.dart';
+import 'package:service_scout/main.dart';
+import 'package:service_scout/ui/features/dashboard/views/top_control_bar.dart';
+import 'package:service_scout/ui/features/shared/device_library_dialog.dart';
+import 'package:service_scout/ui/features/shared/log_detail_panel.dart';
 
 NetworkServicesRepository _createIsolatedRepo() =>
     NetworkServicesRepository(customStorage: WolStorageService(inMemory: true));
@@ -28,8 +28,10 @@ void main() {
 
     // Verify top title and main control bar render
     expect(find.byType(TopControlBar), findsOneWidget);
-    expect(find.text('NETWORK SERVICES'), findsOneWidget);
-    expect(find.text('DHCP • DNS • NTP • WOL'), findsOneWidget);
+    expect(find.text('SERVICE SCOUT'), findsOneWidget);
+    expect(find.text('DHCP • DNS • NTP • WOL • mDNS'), findsOneWidget);
+    expect(find.byTooltip('User Manual (PDF)'), findsOneWidget);
+    expect(find.byIcon(Icons.help_outline), findsOneWidget);
     expect(find.byTooltip('Refresh Interfaces'), findsOneWidget);
     expect(find.text('Start All'), findsOneWidget);
     expect(find.text('Device Library'), findsOneWidget);

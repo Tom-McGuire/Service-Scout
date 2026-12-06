@@ -1,9 +1,9 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:network_suite_shared/network_suite_shared.dart';
-import 'package:net_services/data/services/wol/wol_service.dart';
-import 'package:net_services/data/services/wol/wol_storage_service.dart';
-import 'package:net_services/domain/models/wol_device.dart';
+import 'package:service_scout/data/services/wol/wol_service.dart';
+import 'package:service_scout/data/services/wol/wol_storage_service.dart';
+import 'package:service_scout/domain/models/wol_device.dart';
 
 void main() {
   group('WolDevice Model Tests', () {

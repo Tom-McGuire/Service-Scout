@@ -1,10 +1,10 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_services/data/services/storage/settings_storage_service.dart';
-import 'package:net_services/domain/models/dhcp_config.dart';
-import 'package:net_services/domain/models/dhcp_lease.dart';
-import 'package:net_services/domain/models/dhcp_static_reservation.dart';
-import 'package:net_services/domain/models/dns_record.dart';
+import 'package:service_scout/data/services/storage/settings_storage_service.dart';
+import 'package:service_scout/domain/models/dhcp_config.dart';
+import 'package:service_scout/domain/models/dhcp_lease.dart';
+import 'package:service_scout/domain/models/dhcp_static_reservation.dart';
+import 'package:service_scout/domain/models/dns_record.dart';
 
 void main() {
   group('SettingsStorageService Tests', () {

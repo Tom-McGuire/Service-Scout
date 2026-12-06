@@ -5,12 +5,14 @@ import '../../domain/models/dhcp_config.dart';
 import '../../domain/models/dhcp_lease.dart';
 import '../../domain/models/dhcp_static_reservation.dart';
 import '../../domain/models/dns_record.dart';
+import '../../domain/models/mdns_service_entry.dart';
 import '../../domain/models/network_interface_info.dart';
 import '../../domain/models/service_log_record.dart';
 import '../../domain/models/service_status.dart';
 import '../../domain/models/wol_device.dart';
 import '../services/dhcp/dhcp_server_service.dart';
 import '../services/dns/dns_server_service.dart';
+import '../services/mdns/mdns_discovery_service.dart';
 import '../services/network/network_interface_service.dart';
 import '../services/ntp/ntp_server_service.dart';
 import '../services/storage/settings_storage_service.dart';
@@ -23,6 +25,7 @@ class NetworkServicesRepository {
   final DnsServerService _dnsService = DnsServerService();
   final NtpServerService _ntpService = NtpServerService();
   late DhcpServerService _dhcpService;
+  final MdnsDiscoveryService _mdnsService = MdnsDiscoveryService();
   final WolService _wolService = WolService();
   final WolStorageService _wolStorage;
   final SettingsStorageService _settingsStorage;
@@ -36,6 +39,7 @@ class NetworkServicesRepository {
   StreamSubscription<ServiceLogRecord>? _dnsLogSub;
   StreamSubscription<ServiceLogRecord>? _ntpLogSub;
   StreamSubscription<ServiceLogRecord>? _dhcpLogSub;
+  StreamSubscription<ServiceLogRecord>? _mdnsLogSub;
 
   // M2: Throttled log batching to prevent UI freeze under packet flood
   Timer? _logBatchTimer;
@@ -62,6 +66,7 @@ class NetworkServicesRepository {
     _dnsLogSub = _dnsService.logStream.listen(_appendLog);
     _ntpLogSub = _ntpService.logStream.listen(_appendLog);
     _dhcpLogSub = _dhcpService.logStream.listen(_appendLog);
+    _mdnsLogSub = _mdnsService.logStream.listen(_appendLog);
 
     loadWolDevices();
   }
@@ -91,13 +96,17 @@ class NetworkServicesRepository {
   Stream<ServiceStatus> get dnsStatusStream => _dnsService.statusStream;
   Stream<ServiceStatus> get ntpStatusStream => _ntpService.statusStream;
   Stream<ServiceStatus> get dhcpStatusStream => _dhcpService.statusStream;
+  Stream<ServiceStatus> get mdnsStatusStream => _mdnsService.statusStream;
   Stream<List<DhcpLease>> get dhcpLeasesStream => _dhcpService.leasesStream;
+  Stream<List<MdnsServiceEntry>> get mdnsServicesStream => _mdnsService.servicesStream;
   Stream<List<WolDevice>> get wolDevicesStream => _wolDevicesController.stream;
 
   ServiceStatus get dnsStatus => _dnsService.status;
   ServiceStatus get ntpStatus => _ntpService.status;
   ServiceStatus get dhcpStatus => _dhcpService.status;
+  ServiceStatus get mdnsStatus => _mdnsService.status;
   List<DhcpLease> get dhcpLeases => _dhcpService.activeLeases;
+  List<MdnsServiceEntry> get mdnsServices => _mdnsService.services;
   List<DnsRecord> get dnsRecords => _dnsService.records;
   String? get upstreamDnsIp => _dnsService.upstreamDnsIp;
   DhcpConfig get dhcpConfig => _dhcpService.config;
@@ -125,6 +134,14 @@ class NetworkServicesRepository {
   Future<void> startNtp({int port = 123, InternetAddress? bindAddress}) =>
       _ntpService.start(port: port, bindAddress: bindAddress);
   Future<void> stopNtp() => _ntpService.stop();
+
+  // mDNS / Bonjour Passive Discovery Operations
+  Future<void> startMdns({InternetAddress? bindAddress}) =>
+      _mdnsService.start(bindAddress: bindAddress);
+  Future<void> stopMdns() => _mdnsService.stop();
+  void clearMdnsServices() => _mdnsService.clear();
+  void setMdnsServicesInMemory(List<MdnsServiceEntry> entries) =>
+      _mdnsService.setServicesInMemory(entries);
 
   // DHCP Operations
   Future<void> startDhcp({
@@ -305,6 +322,7 @@ class NetworkServicesRepository {
     await stopDns();
     await stopNtp();
     await stopDhcp();
+    await stopMdns();
   }
 
   void logServiceEvent({
@@ -353,9 +371,11 @@ class NetworkServicesRepository {
     _dnsLogSub?.cancel();
     _ntpLogSub?.cancel();
     _dhcpLogSub?.cancel();
+    _mdnsLogSub?.cancel();
     _dnsService.dispose();
     _ntpService.dispose();
     _dhcpService.dispose();
+    _mdnsService.dispose();
     _logsController.close();
     _wolDevicesController.close();
   }

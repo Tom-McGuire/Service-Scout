@@ -96,7 +96,7 @@ class _NetworkServicesAppState extends State<NetworkServicesApp> {
   @override
   Widget build(BuildContext context) {
     final app = MaterialApp(
-      title: 'Network Services',
+      title: 'Service Scout',
       debugShowCheckedModeBanner: false,
       themeMode: _themeMode,
       theme: AppTheme.lightTheme(),

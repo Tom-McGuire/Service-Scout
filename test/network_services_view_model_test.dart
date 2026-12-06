@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_services/data/repositories/network_services_repository.dart';
-import 'package:net_services/data/services/storage/settings_storage_service.dart';
-import 'package:net_services/data/services/wol/wol_storage_service.dart';
-import 'package:net_services/domain/models/dhcp_static_reservation.dart';
-import 'package:net_services/domain/models/dns_record.dart';
-import 'package:net_services/domain/models/network_interface_info.dart';
-import 'package:net_services/domain/models/service_log_record.dart';
-import 'package:net_services/domain/models/service_status.dart';
-import 'package:net_services/ui/features/dashboard/view_models/network_services_view_model.dart';
+import 'package:service_scout/data/repositories/network_services_repository.dart';
+import 'package:service_scout/data/services/storage/settings_storage_service.dart';
+import 'package:service_scout/data/services/wol/wol_storage_service.dart';
+import 'package:service_scout/domain/models/dhcp_static_reservation.dart';
+import 'package:service_scout/domain/models/dns_record.dart';
+import 'package:service_scout/domain/models/network_interface_info.dart';
+import 'package:service_scout/domain/models/service_log_record.dart';
+import 'package:service_scout/domain/models/service_status.dart';
+import 'package:service_scout/ui/features/dashboard/view_models/network_services_view_model.dart';
 
 void main() {
   group('NetworkServicesViewModel Tests', () {

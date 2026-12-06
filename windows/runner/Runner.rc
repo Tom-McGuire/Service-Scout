@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "Tom McGuire" "\0"
-            VALUE "FileDescription", "Net Services - Network Services Suite" "\0"
+            VALUE "FileDescription", "Service Scout - Network Services Suite" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "net_services" "\0"
+            VALUE "InternalName", "service_scout" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 Tom McGuire. All rights reserved." "\0"
-            VALUE "OriginalFilename", "net_services.exe" "\0"
-            VALUE "ProductName", "Net Services" "\0"
+            VALUE "OriginalFilename", "service_scout.exe" "\0"
+            VALUE "ProductName", "Service Scout" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

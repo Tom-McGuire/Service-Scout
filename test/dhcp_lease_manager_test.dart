@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_services/data/services/dhcp/dhcp_lease_manager.dart';
-import 'package:net_services/domain/models/dhcp_config.dart';
-import 'package:net_services/domain/models/dhcp_static_reservation.dart';
-import 'package:net_services/domain/models/network_interface_info.dart';
+import 'package:service_scout/data/services/dhcp/dhcp_lease_manager.dart';
+import 'package:service_scout/domain/models/dhcp_config.dart';
+import 'package:service_scout/domain/models/dhcp_static_reservation.dart';
+import 'package:service_scout/domain/models/network_interface_info.dart';
 
 void main() {
   group('DHCP Configuration & Lease Manager Tests', () {
