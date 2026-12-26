@@ -3,14 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:service_scout/data/repositories/network_services_repository.dart';
 import 'package:service_scout/data/services/storage/settings_storage_service.dart';
 import 'package:service_scout/data/services/wol/wol_storage_service.dart';
+import 'package:service_scout/domain/models/network_interface_info.dart';
 import 'package:service_scout/domain/models/service_log_record.dart';
 import 'package:service_scout/domain/models/wol_device.dart';
 import 'package:service_scout/ui/features/dashboard/view_models/network_services_view_model.dart';
 import 'package:service_scout/ui/features/dashboard/views/activity_log_table_view.dart';
 import 'package:service_scout/ui/features/dashboard/views/global_error_banner.dart';
 import 'package:service_scout/ui/features/dns/views/dns_service_panel.dart';
+import 'package:service_scout/ui/features/mdns/views/mdns_discovery_panel.dart';
 import 'package:service_scout/ui/features/ntp/views/ntp_service_panel.dart';
 import 'package:service_scout/ui/features/shared/port_input_field.dart';
+import 'package:service_scout/ui/features/shared/service_start_confirmation_dialog.dart';
 import 'package:service_scout/ui/features/wol/views/wol_service_panel.dart';
 import 'package:provider/provider.dart';
 
@@ -194,6 +197,77 @@ void main() {
 
       expect(controller.text, equals('5353'));
       expect(changedPort, equals(5353));
+    });
+
+    testWidgets('Starting DNS, NTP, or mDNS displays selected adapter, IP, and corporate network warning before starting', (WidgetTester tester) async {
+      final repoWithAdapter = NetworkServicesRepository(
+        customStorage: WolStorageService(inMemory: true),
+        customSettingsStorage: SettingsStorageService(inMemory: true),
+        interfacesProvider: () async => const [
+          NetworkInterfaceInfo(
+            name: 'enp3s0',
+            ip: '192.168.10.10',
+            subnetMask: '255.255.255.0',
+            prefixLength: 24,
+          ),
+        ],
+      );
+      final vmWithAdapter = NetworkServicesViewModel(repository: repoWithAdapter);
+      addTearDown(vmWithAdapter.dispose);
+      await vmWithAdapter.refreshInterfaces();
+
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      // 1. DNS Server confirmation popup
+      await tester.pumpWidget(_buildTestApp(const DnsServicePanel(), vmWithAdapter));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Start DNS'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ServiceStartConfirmationDialog), findsOneWidget);
+      expect(find.text('Confirm Start — DNS Server'), findsOneWidget);
+      expect(find.text('enp3s0'), findsOneWidget);
+      expect(find.text('192.168.10.10 (/24)'), findsOneWidget);
+      expect(find.textContaining('Corporate & Production Network Warning'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(vmWithAdapter.dnsStatus.isRunning, isFalse);
+
+      // 2. NTP Server confirmation popup
+      await tester.pumpWidget(_buildTestApp(const NtpServicePanel(), vmWithAdapter));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Start NTP'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ServiceStartConfirmationDialog), findsOneWidget);
+      expect(find.text('Confirm Start — NTP Time Server'), findsOneWidget);
+      expect(find.text('enp3s0'), findsOneWidget);
+      expect(find.text('192.168.10.10 (/24)'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(vmWithAdapter.ntpStatus.isRunning, isFalse);
+
+      // 3. mDNS Discovery confirmation popup
+      await tester.pumpWidget(_buildTestApp(const MdnsDiscoveryPanel(), vmWithAdapter));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Start Listener'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ServiceStartConfirmationDialog), findsOneWidget);
+      expect(find.text('Confirm Start — mDNS Discovery Listener'), findsOneWidget);
+      expect(find.text('enp3s0'), findsOneWidget);
+      expect(find.text('192.168.10.10 (/24)'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(vmWithAdapter.mdnsStatus.isRunning, isFalse);
     });
   });
 }

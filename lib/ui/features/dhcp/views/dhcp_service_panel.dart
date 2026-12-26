@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../../theme/app_theme.dart';
 import '../../dashboard/view_models/network_services_view_model.dart';
 import '../../shared/port_input_field.dart';
+import '../../shared/service_start_confirmation_dialog.dart';
 import '../../shared/service_status_badge.dart';
 
 class DhcpServicePanel extends StatefulWidget {
@@ -197,44 +198,21 @@ class _DhcpServicePanelState extends State<DhcpServicePanel> {
       return;
     }
 
-    final iface = vm.selectedInterface?.name ?? 'Default';
     final ip = vm.selectedInterface?.ip ?? '0.0.0.0';
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Row(
-          children: [
-            Icon(Icons.warning_amber_rounded, color: AppTheme.warning),
-            const SizedBox(width: 8),
-            const Text('DHCP Server Confirmation'),
-          ],
-        ),
-        content: Text(
-          'You are about to start a DHCP server on interface "$iface" ($ip).\n\n'
-          'Running a DHCP server on an existing network with another DHCP server or router '
-          'can cause IP conflicts and disconnect network clients.\n\n'
-          '${_useLocalDns ? "DNS Option: Clients will receive this machine ($ip) as their DNS server to resolve local device names via the built-in DNS service.\n\n" : ""}'
-          'Do you wish to start the DHCP server?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppTheme.warning,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Confirm & Start DHCP'),
-          ),
-        ],
-      ),
+    final confirmed = await ServiceStartConfirmationDialog.show(
+      context,
+      serviceName: 'DHCP Server',
+      confirmLabel: 'Confirm & Start DHCP',
+      portSummary: 'UDP ${vm.dhcpPort}',
+      selectedInterface: vm.selectedInterface,
+      serviceRiskNotice:
+          'Running a DHCP server on an existing network with another DHCP server or router can cause IP address conflicts and disconnect network clients.',
+      extraNotice: _useLocalDns
+          ? 'DNS Option: Clients will also receive this machine ($ip) as their DNS server, and the built-in DNS server will be started if not already running.'
+          : null,
     );
 
-    if (confirmed == true) {
+    if (confirmed) {
       // If user enabled local DNS and DNS server isn't active, activate it as well
       if (_useLocalDns && !vm.dnsStatus.isRunning) {
         await vm.toggleDns();

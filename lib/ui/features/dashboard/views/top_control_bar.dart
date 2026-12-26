@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../theme/app_theme.dart';
 import '../../shared/device_library_dialog.dart';
+import '../../shared/service_start_confirmation_dialog.dart';
 import '../view_models/network_services_view_model.dart';
 
 class TopControlBar extends StatelessWidget {
@@ -42,43 +43,17 @@ class TopControlBar extends StatelessWidget {
   }
 
   Future<void> _handleStartAll(BuildContext context, NetworkServicesViewModel vm) async {
-    final iface = vm.selectedInterface?.name ?? 'Default';
-    final ip = vm.selectedInterface?.ip ?? '0.0.0.0';
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Row(
-          children: [
-            Icon(Icons.warning_amber_rounded, color: AppTheme.warning),
-            const SizedBox(width: 8),
-            const Text('Start All Services Confirmation'),
-          ],
-        ),
-        content: Text(
-          'Starting all services will activate DNS, NTP, and DHCP on interface "$iface" ($ip).\n\n'
-          'DHCP servers must only be run on isolated or test networks. '
-          'Running DHCP on an existing network can cause address conflicts for other devices.\n\n'
-          'Do you wish to start all services?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppTheme.warning,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Confirm & Start All'),
-          ),
-        ],
-      ),
+    final confirmed = await ServiceStartConfirmationDialog.show(
+      context,
+      serviceName: 'All Services (DHCP, DNS & NTP)',
+      confirmLabel: 'Confirm & Start All',
+      portSummary: 'DHCP ${vm.dhcpPort} • DNS ${vm.dnsPort} • NTP ${vm.ntpPort}',
+      selectedInterface: vm.selectedInterface,
+      serviceRiskNotice:
+          'Starting all services will activate DHCP, DNS, and NTP simultaneously on this interface. DHCP servers must only be run on isolated or test networks to avoid address conflicts for other devices.',
     );
 
-    if (confirmed == true) {
+    if (confirmed) {
       await vm.startAll();
     }
   }

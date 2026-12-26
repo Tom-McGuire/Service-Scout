@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../theme/app_theme.dart';
 import '../../dashboard/view_models/network_services_view_model.dart';
 import '../../shared/port_input_field.dart';
+import '../../shared/service_start_confirmation_dialog.dart';
 import '../../shared/service_status_badge.dart';
 
 class NtpServicePanel extends StatefulWidget {
@@ -42,6 +43,27 @@ class _NtpServicePanelState extends State<NtpServicePanel> {
     super.dispose();
   }
 
+  Future<void> _confirmAndToggleNtp(NetworkServicesViewModel vm) async {
+    if (vm.ntpStatus.isRunning) {
+      await vm.toggleNtp();
+      return;
+    }
+
+    final confirmed = await ServiceStartConfirmationDialog.show(
+      context,
+      serviceName: 'NTP Time Server',
+      confirmLabel: 'Confirm & Start NTP',
+      portSummary: 'UDP ${vm.ntpPort}',
+      selectedInterface: vm.selectedInterface,
+      serviceRiskNotice:
+          'Starting the NTP server will serve this host machine\'s local clock as a Stratum 10 time source to clients querying this interface.',
+    );
+
+    if (confirmed) {
+      await vm.toggleNtp();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<NetworkServicesViewModel>();
@@ -76,7 +98,7 @@ class _NtpServicePanelState extends State<NtpServicePanel> {
               ),
               const SizedBox(width: 16),
               FilledButton.icon(
-                onPressed: () => vm.toggleNtp(),
+                onPressed: () => _confirmAndToggleNtp(vm),
                 style: FilledButton.styleFrom(
                   backgroundColor: isRunning ? AppTheme.error : AppTheme.success,
                   foregroundColor: Colors.white,

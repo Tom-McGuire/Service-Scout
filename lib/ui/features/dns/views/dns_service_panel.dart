@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../theme/app_theme.dart';
 import '../../dashboard/view_models/network_services_view_model.dart';
 import '../../shared/port_input_field.dart';
+import '../../shared/service_start_confirmation_dialog.dart';
 import '../../shared/service_status_badge.dart';
 
 class DnsServicePanel extends StatefulWidget {
@@ -96,6 +97,27 @@ class _DnsServicePanelState extends State<DnsServicePanel> {
     _ipController.clear();
   }
 
+  Future<void> _confirmAndToggleDns(NetworkServicesViewModel vm) async {
+    if (vm.dnsStatus.isRunning) {
+      await vm.toggleDns();
+      return;
+    }
+
+    final confirmed = await ServiceStartConfirmationDialog.show(
+      context,
+      serviceName: 'DNS Server',
+      confirmLabel: 'Confirm & Start DNS',
+      portSummary: 'UDP ${vm.dnsPort}',
+      selectedInterface: vm.selectedInterface,
+      serviceRiskNotice:
+          'Starting the local DNS server will answer DNS queries on this interface using your configured static records, wildcards, and active DHCP leases.',
+    );
+
+    if (confirmed) {
+      await vm.toggleDns();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<NetworkServicesViewModel>();
@@ -136,7 +158,7 @@ class _DnsServicePanelState extends State<DnsServicePanel> {
               ),
               const SizedBox(width: 16),
               FilledButton.icon(
-                onPressed: () => vm.toggleDns(),
+                onPressed: () => _confirmAndToggleDns(vm),
                 style: FilledButton.styleFrom(
                   backgroundColor: isRunning ? AppTheme.error : AppTheme.success,
                   foregroundColor: Colors.white,

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:service_scout/domain/models/mdns_service_entry.dart';
 import '../../../theme/app_theme.dart';
 import '../../dashboard/view_models/network_services_view_model.dart';
+import '../../shared/service_start_confirmation_dialog.dart';
 import '../../shared/service_status_badge.dart';
 
 class MdnsDiscoveryPanel extends StatefulWidget {
@@ -68,6 +69,27 @@ class _MdnsDiscoveryPanelState extends State<MdnsDiscoveryPanel> {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmAndToggleMdns(NetworkServicesViewModel vm) async {
+    if (vm.mdnsStatus.isRunning) {
+      await vm.toggleMdns();
+      return;
+    }
+
+    final confirmed = await ServiceStartConfirmationDialog.show(
+      context,
+      serviceName: 'mDNS Discovery Listener',
+      confirmLabel: 'Confirm & Start Listener',
+      portSummary: 'UDP Multicast 224.0.0.251:5353 (Passive)',
+      selectedInterface: vm.selectedInterface,
+      serviceRiskNotice:
+          'This joins the mDNS multicast group on the selected interface to passively listen for Bonjour / .local service announcements.',
+    );
+
+    if (confirmed) {
+      await vm.toggleMdns();
+    }
   }
 
   @override
@@ -136,7 +158,7 @@ class _MdnsDiscoveryPanelState extends State<MdnsDiscoveryPanel> {
               ),
               const SizedBox(width: 10),
               FilledButton.icon(
-                onPressed: () => vm.toggleMdns(),
+                onPressed: () => _confirmAndToggleMdns(vm),
                 style: FilledButton.styleFrom(
                   backgroundColor:
                       isRunning ? AppTheme.error : AppTheme.success,
