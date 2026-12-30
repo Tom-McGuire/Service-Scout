@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:network_suite_shared/network_suite_shared.dart';
+import 'package:network_suite_shared/network_suite_shared_core.dart';
 import '../../domain/models/dhcp_config.dart';
 import '../../domain/models/dhcp_lease.dart';
 import '../../domain/models/dhcp_static_reservation.dart';

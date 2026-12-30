@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:network_suite_shared/network_suite_shared.dart';
+import 'package:network_suite_shared/network_suite_shared_core.dart';
 import 'dhcp_static_reservation.dart';
 
 class DhcpConfig {

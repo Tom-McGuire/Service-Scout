@@ -1,142 +1,128 @@
-# Service Scout
+# Service Scout — Temporary DHCP, Local NTP, DNS, Wake-on-LAN & mDNS Discovery
 
-A portable, cross-platform local network services utility desktop application built with **Flutter Desktop** (Linux, Windows, macOS).
+Bringing up an isolated AV rack, staging switch, or bench test rig with no router shouldn't require installing heavy server daemons or editing system config files. **Service Scout** turns your Windows, Linux, or macOS laptop into a portable, zero-dependency local infrastructure box—giving you a **temporary DHCP server on a Windows laptop** (or Linux/macOS), a **local NTP server** for air-gapped clocks, custom local **DNS** overrides, **Wake-on-LAN** magic packets, and passive **mDNS `.local` service discovery** in a single standalone desktop app and headless CLI (`service_scout_cli`).
 
-Part of the **Network Suite** alongside [Syslog Server](https://github.com/Tom-McGuire/Syslog-Server) and [Packet Inspector](https://github.com/Tom-McGuire/Packet-Inspector).
+Part of the **Network Suite** alongside [**Scout Launcher**](https://github.com/Tom-McGuire/Net-App-Launcher), [**Syslog Scout**](https://github.com/Tom-McGuire/Syslog-Scout), and [**Packet Scout**](https://github.com/Tom-McGuire/Packet-Scout).
 
-Designed for network engineers, embedded/IoT developers, system administrators, and testers who need to quickly spin up, configure, and monitor essential network services (**DHCP Server**, **Network Time / NTP Server**, **DNS Server**, **Wake-on-LAN**, and **Passive mDNS / Bonjour Discovery**) on demand with zero external dependencies.
+![Service Scout showing active DHCP, NTP, DNS, Wake-on-LAN, and mDNS panels with the bottom Event Inspector](docs/images/service-scout-services.png)
 
----
-
-## ✨ Features
-
-### 🔀 Independent Service Controls
-- Run **DHCP**, **NTP**, and **DNS** servers individually or all together with independent Start/Stop toggles.
-- Standard privileged ports (DHCP `67`, NTP `123`, DNS `53`) alongside quick unprivileged test presets (`6767`, `1123`, `5353`).
-- Clean application lifecycle: all sockets, leases, and timers are gracefully stopped and freed on window exit.
-
-### 🌐 DHCP Server (RFC 2131 & RFC 2132)
-- **Intelligent Auto-Configuration**:
-  - **Starting IP (First Address)** defaults automatically to **Host IP + 1** (e.g. `10.101.1.51`), fully editable.
-  - **Subnet Mask** auto-detected from active network interface CIDR prefix (e.g. `/24` &rarr; `255.255.255.0`), fully editable.
-  - **Router / Default Gateway & DNS Server** pre-populated with host IP address.
-  - **Local DNS Advertising**: Option to hand out host machine's IP as DNS server to resolve local hostnames.
-  - **Range Size** input with real-time dynamic calculation of the **Last Address**.
-- **Active Leases Table**:
-  - Real-time tracking of assigned IP addresses, client MAC addresses, client hostnames, expiration countdowns, and active status.
-- **Protocol Handshake**:
-  - Complete `DISCOVER` &rarr; `OFFER`, `REQUEST` &rarr; `ACK`, and `RELEASE` support.
-
-### ⏰ Network Time / NTP Server (RFC 5905)
-- **Local Time Source**: Serves the host machine's local clock directly to clients.
-- **RFC 5905 Compliance**: 48-byte Mode 4 server replies for client Mode 3 requests with Stratum 10 reference ID (`LOCL`).
-- **Live Digital Clock Hero**:
-  - High-precision display of Local Time, UTC Time, Timezone, and NTP Epoch seconds (since January 1, 1900).
-- **Time Sync Audit Log**: Real-time log of client sync requests with IP, port, and response timestamps.
-
-### 🔎 DNS Server (RFC 1035)
-- **Interactive Mapping Management**:
-  - Easily add, edit, and delete custom Domain/Hostname &rarr; Target IP address records (e.g. `router.local` &rarr; `192.168.1.1`).
-  - Wildcard match fallback support.
-- **Live Query Resolution Feed**:
-  - Real-time logging of incoming DNS queries with resolution status (`RESOLVED` vs `NXDOMAIN`), transaction IDs, and client IP addresses.
-
-### ⚡ Wake-on-LAN (WOL)
-- **Magic Packet Generator**: Broadcast standard 102-byte Magic Packets (UDP port 9 or 7) to wake remote network devices.
-- **ARP IP-to-MAC Resolver**: Enter the IP address of any online host on the local subnet to automatically query the system ARP cache and resolve its hardware MAC address.
-- **Persistent Device Profiles**: Label and save machines with persistent local JSON storage (`wol_devices.json`) and instant one-click wake triggers.
-
-### 📡 Passive mDNS / Bonjour Service Discovery
-- **Zero-Config Multicast Monitor**: Passively binds to `224.0.0.251:5353` on the selected network interface to discover advertised `.local` hostnames and DNS-SD services (`_sacn._udp`, `_artnet._udp`, `_dante._udp`, `_http._tcp`, `_smb._tcp`) with zero external dependencies.
-- **Full DNS-SD Decoding**: Parses `PTR`, `SRV`, `TXT`, and `A` resource records with DNS compression pointer support, displaying live service instances, ports, IPv4 addresses, and `TXT` key-value metadata.
-- **1-Click DNS Promotion**: Search and filter discovered services, then click **Import to DNS** to pin any `.local` hostname and IPv4 address directly into the local DNS Server table.
-
-### 📊 Unified Activity Log & Event Inspector
-- Unified chronological log stream across all services with search and filtering (`ALL`, `DHCP`, `NTP`, `DNS`, `WOL`, `mDNS`).
-- **Resizable Event Inspector Panel**: Vertically resizable bottom inspector with drag handle, maximize/restore toggle, and persistent height. Click any log entry or lease to inspect raw packet fields, timestamps, client addresses, and transaction details.
-- **Export**: One-click export of captured logs to **CSV** or **JSON**.
-
-### 🎨 Family Design System Alignment
-- Matches the Dark Material 3 theme (`#141414` canvas, `#1E1E1E` panels, `#007ACC` accent, `#3E3E42` borders) of **Syslog Server** and **Packet Inspector**.
-- Monospace formatting for IPs, MACs, ports, and timestamps.
-- **Top Control Bar**: Network interface selector dropdown, elevated root privilege badge, Start All / Stop All buttons, and clear logs confirmation modal.
-- **Global Error Banner**: Surfaces socket exceptions and permission requirements with instant troubleshooting tips.
+> **Full Documentation:** See [**`USER_MANUAL.pdf`**](USER_MANUAL.pdf) for the complete visual guide, Dark/Light mode walkthrough, CLI reference, and Network Suite integration details.
 
 ---
 
-## 🚀 Getting Started
+## Downloads & Scout Launcher
 
-### 🛡️ Note on Windows / macOS Security Prompts
+- **Recommended (Full Suite):** Download [**Scout Launcher**](https://github.com/Tom-McGuire/Net-App-Launcher) from its [**Releases page**](https://github.com/Tom-McGuire/Net-App-Launcher/releases) to install, update, and launch Service Scout with shared adapter pre-selection, Dark/Light theme sync, and the Shared Device Library.
+- **Standalone Download:** Grab pre-built Windows (`.zip`), Linux (`.tar.gz`), and macOS (`.zip`) binaries—including the headless `service_scout_cli` worker—directly from [**Service-Scout Releases**](https://github.com/Tom-McGuire/Service-Scout/releases).
 
-These tools are free and independent projects and are not yet code-signed with expensive commercial certificates:
+### Note on Windows / macOS Security Prompts
+These tools are free, independent projects and are not signed with commercial certificates:
+- **Windows:** If SmartScreen appears, click **More info** &rarr; **Run anyway**.
+- **macOS:** Right-click `Service Scout.app`, select **Open**, and confirm (or run `xattr -c "Service Scout.app"` in Terminal).
 
-- **Windows**: If SmartScreen appears, click "More info" &rarr; "Run anyway".
-- **macOS**: Right-click the `.app` file, select **Open**, and confirm the prompt (or run `xattr -c "Service Scout.app"` in Terminal).
+---
 
-### Prerequisites
-- [Flutter SDK](https://flutter.dev) (version 3.13+ or higher)
-- C/C++ build tools for your platform (e.g., `build-essential`, `clang`, `cmake`, `ninja-build` on Linux)
+## Runtime Dependencies & Privileged Ports
 
-### Installation & Run
+Service Scout has **zero external runtime dependencies** (no `dnsmasq`, `isc-dhcp-server`, `chrony`, or `avahi` required).
+
+| Service | Protocol | Standard Port | Unprivileged Test Preset | Notes |
+| :--- | :---: | :---: | :---: | :--- |
+| **DHCP Server** | UDP | `67` | `6767` | RFC 2131/2132 pool, leases & static MAC reservations |
+| **NTP Time Server** | UDP | `123` | `1123` | RFC 5905 Mode 4 Stratum 10 (`LOCL`) |
+| **DNS Server** | UDP | `53` | `5353` | RFC 1035 A/PTR records, wildcards & upstream forwarder |
+| **Wake-on-LAN** | UDP Broadcast | `9` / `7` | N/A | 102-byte Magic Packet + ARP IP-to-MAC resolver |
+| **Passive mDNS** | UDP Multicast | `5353` | N/A | Passive listener on `224.0.0.251:5353` (`reusePort`) |
+
+### Linux Privileged Ports (`< 1024`)
+Grant `cap_net_bind_service` once so you can bind ports `53`, `67`, and `123` without running the GUI as root:
+```bash
+sudo setcap 'cap_net_bind_service=+ep' ./service_scout
+```
+Or switch any service to its unprivileged test preset (`6767`, `5353`, `1123`).
+
+### Local NTP Server Test & Windows `w32time` Conflict
+On Windows, the built-in **Windows Time** service (`w32time`) holds UDP port `123` exclusively (`SocketException: errno = 10013`). To run a **local NTP server test** without a **`w32time` conflict**:
+1. Open PowerShell or Command Prompt as **Administrator** and stop Windows Time:
+   ```powershell
+   net stop w32time
+   ```
+2. Return to **Service Scout** and click **Start NTP** (port `123`).
+3. When finished, re-enable Windows Time with `net start w32time` — or avoid stopping `w32time` entirely by selecting the unprivileged preset port **`1123`**.
+
+---
+
+## Key Features
+
+### Temporary DHCP Server (RFC 2131 & RFC 2132)
+- **Adapter-Aware Auto-Config:** Automatically sets **Start IP** (`Host IP + 1`), **Subnet Mask** (from CIDR prefix), and **Default Gateway** from your selected NIC.
+- **Pre-Start Safety Confirmation:** Displays your selected network adapter, IPv4/CIDR, subnet mask, and a corporate/production network warning before starting any server.
+- **Active Leases & Static Reservations:** Live `DISCOVER → OFFER → REQUEST → ACK / RELEASE` tracking, MAC-to-IP reservations, and optional local DNS server advertising.
+
+### Local NTP Time Server (RFC 5905)
+- Serves your host clock as a Stratum 10 (`LOCL`) Mode 4 NTPv4 server for air-gapped consoles, cameras, switches, and embedded controllers.
+- Live digital clock hero (Local Time, UTC, Timezone, NTP Epoch) and real-time client sync audit feed.
+
+### DNS Server (RFC 1035)
+- Map custom hostnames (`router.lab`), suffix wildcards (`*.lab`), or global catch-alls (`*`) to IPv4 addresses, automatically resolve active DHCP lease hostnames, and optionally forward unknown queries to an upstream DNS server (`1.1.1.1` / `8.8.8.8`).
+
+### Discover mDNS `.local` Services (Passive Bonjour Browser)
+- Passively listens on multicast `224.0.0.251:5353` to **discover mDNS `.local` services** (`_sacn._udp`, `_artnet._udp`, `_dante._udp`, `_http._tcp`, `_smb._tcp`) with full `PTR`, `SRV`, `TXT`, and `A` record decoding.
+- Filter by search query or service type and click **Import to DNS** to pin any discovered `.local` host directly into the local DNS Server table.
+
+### Wake-on-LAN & Unified Event Inspector
+- Broadcast 102-byte Magic Packets (UDP 9/7), auto-resolve target MACs from the OS ARP cache, and import devices from the **Shared Device Library**.
+- Unified chronological **Activity Logs** across `DHCP`, `NTP`, `DNS`, `WOL`, and `mDNS`, resizable bottom **Event Inspector**, and one-click **CSV / JSON** export.
+
+---
+
+## Headless CLI (`service_scout_cli`) & Suite Control
+
+Service Scout ships with a pure-Dart CLI worker (`service_scout_cli`) and loopback `SuiteControlServer` on port `44111`:
 
 ```bash
-# Clone the repository
-git clone https://github.com/Tom-McGuire/Service-Scout.git
-cd Service-Scout
+# Run headless DNS + NTP on unprivileged ports with a custom A record
+service_scout_cli serve --services dns,ntp --bind 127.0.0.1 \
+  --dns-port 15353 --ntp-port 11230 --dns-record console.show.local=10.10.10.50
 
-# Get dependencies
-flutter pub get
+# Start a temporary DHCP server (requires specific --bind IP and --yes guardrail)
+service_scout_cli start --services dhcp --bind 192.168.10.10 \
+  --dhcp-pool 192.168.10.100-192.168.10.150 --yes
 
-# Run on Linux Desktop
-flutter run -d linux
+# Passively discover mDNS .local services for 5 seconds
+service_scout_cli mdns-discover --duration 5 --service-type _dante._udp
 
-# Run on Windows Desktop
-flutter run -d windows
+# Send a Wake-on-LAN magic packet
+service_scout_cli wol --mac aa:bb:cc:dd:ee:ff --broadcast 192.168.10.255 --port 9
 
-# Run on macOS Desktop
-flutter run -d macos
+# Inspect or control a running GUI / serve instance
+service_scout_cli gui status
+service_scout_cli leases
+service_scout_cli stop
 ```
 
-### Running with Privileged Ports (< 1024)
-Binding standard ports (**53**, **67**, **123**) requires elevated privileges on Linux and macOS:
-
-1. **Option A (Recommended for production/root)**:
-   ```bash
-   sudo ./build/linux/x64/release/bundle/service_scout
-   ```
-2. **Option B (Linux capability without root)**:
-   ```bash
-   sudo setcap 'cap_net_bind_service=+ep' build/linux/x64/release/bundle/service_scout
-   ```
-3. **Option C (Unprivileged testing)**:
-   Use the built-in preset dropdown in each service to select unprivileged test ports:
-   - DNS: `5353`
-   - NTP: `1123`
-   - DHCP: `6767`
-
-### ⏰ Note for Windows NTP (Port 123)
-On Windows, the built-in **Windows Time** system service (`w32time`) runs by default and binds UDP port 123 with exclusive access (`SO_EXCLUSIVEADDRUSE`).
-- If you encounter `SocketException: (OS Error: errno = 10013)` when starting NTP on port 123:
-  1. Open Command Prompt or PowerShell as **Administrator**.
-  2. Run: `net stop w32time` (or `Stop-Service w32time`) to release UDP port 123.
-  3. Return to Service Scout and click **Start NTP**.
-  4. (Optional) When finished, run `net start w32time` to resume standard Windows time synchronization.
-- Alternatively, you can test without stopping the service by switching NTP to the unprivileged test preset port **`1123`**.
-
 ---
 
-## 🧪 Testing
-
-Run the full automated test suite:
+## Building from Source & Testing
 
 ```bash
+git clone https://github.com/Tom-McGuire/Service-Scout.git
+cd Service-Scout
+flutter pub get
+
+# Run desktop app (linux | windows | macos)
+flutter run -d linux
+
+# Build standalone pure-Dart CLI worker
+dart build cli --target=bin/service_scout_cli.dart -o build/cli
+
+# Run static analysis and full test suite
+flutter analyze
 flutter test
 ```
 
-Includes unit tests for DNS RFC 1035 packet encoding/decoding, NTP RFC 5905 48-byte responses, DHCP lease allocation/range calculations, DHCP handshake packet serialization, Wake-on-LAN Magic Packet generation and MAC parsing, and widget smoke tests.
-
 ---
 
-## 📄 License
+## License
 
 MIT License. See [LICENSE](LICENSE) for details.

@@ -1,5 +1,4 @@
-import 'package:flutter/foundation.dart';
-import 'package:network_suite_shared/network_suite_shared.dart';
+import 'package:network_suite_shared/network_suite_shared_core.dart';
 
 /// Helper utility for interacting with the cross-process [SharedDeviceDatabase].
 ///
@@ -14,8 +13,8 @@ class SharedDeviceHelper {
         final normalized = SharedDevice.normalizeMac(mac);
         return SharedDeviceDatabase.instance.getDeviceByMac(normalized);
       }
-    } catch (e) {
-      debugPrint('SharedDeviceHelper.getDevice error: $e');
+    } catch (_) {
+      // Ignore if shared database is unavailable
     }
     return null;
   }
@@ -60,8 +59,8 @@ class SharedDeviceHelper {
           deviceType: deviceType,
         );
       }
-    } catch (e) {
-      debugPrint('SharedDeviceHelper.getAllDevices error: $e');
+    } catch (_) {
+      // Ignore if shared database is unavailable
     }
     return const [];
   }
@@ -91,8 +90,8 @@ class SharedDeviceHelper {
           updatedAt: DateTime.now(),
         ));
       }
-    } catch (e) {
-      debugPrint('SharedDeviceHelper.updateDeviceName error: $e');
+    } catch (_) {
+      // Ignore if shared database is unavailable
     }
   }
 
@@ -133,8 +132,8 @@ class SharedDeviceHelper {
       );
 
       SharedDeviceDatabase.instance.upsertDevice(device);
-    } catch (e) {
-      debugPrint('SharedDeviceHelper.registerDiscoveredDevice error: $e');
+    } catch (_) {
+      // Ignore if shared database is unavailable
     }
   }
 }

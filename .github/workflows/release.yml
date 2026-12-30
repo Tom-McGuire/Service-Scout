@@ -70,39 +70,58 @@ jobs:
       - name: Run unit and widget tests
         run: flutter test
 
-      # Step 5a: Build & Package Windows (x64 Zip)
+      # Step 5a: Build & Package Windows (x64 Zip + service_scout_cli.exe)
       - name: Build Windows
         if: matrix.target == 'windows'
         shell: pwsh
         run: |
           flutter build windows --release --no-tree-shake-icons
+          dart build cli --target=bin/service_scout_cli.dart -o build/cli_windows
+          Copy-Item -Path build/cli_windows/bundle/bin/* -Destination build/windows/x64/runner/Release/ -Force
+          Copy-Item -Path build/cli_windows/bundle/lib/* -Destination build/windows/x64/runner/Release/ -Force
+          & build/windows/x64/runner/Release/service_scout_cli.exe version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "${{ github.event.repository.name }}_windows_x64.zip"
 
-      # Step 5b: Build & Package Linux (x64 Tarball with GNOME .desktop entry)
+      # Step 5b: Build & Package Linux (x64 Tarball with GNOME .desktop entry + service_scout_cli)
       - name: Build Linux
         if: matrix.target == 'linux'
         run: |
           flutter build linux --release --no-tree-shake-icons
+          dart build cli --target=bin/service_scout_cli.dart -o build/cli_linux
+          mkdir -p build/linux/x64/release/bundle/bin
+          cp build/cli_linux/bundle/bin/service_scout_cli build/linux/x64/release/bundle/bin/service_scout_cli
+          cp -n build/cli_linux/bundle/lib/* build/linux/x64/release/bundle/lib/ || true
+          ln -sf bin/service_scout_cli build/linux/x64/release/bundle/service_scout_cli
+          ./build/linux/x64/release/bundle/service_scout_cli version
+          cp assets/icons/app_icon.png build/linux/x64/release/bundle/service_scout.png
           cat << 'EOF' > build/linux/x64/release/bundle/io.github.tommcguire.service_scout.desktop
           [Desktop Entry]
+          Version=1.0
           Type=Application
           Name=Service Scout
           Comment=Portable DHCP, DNS, NTP, Wake-on-LAN & Passive mDNS Discovery Suite
           Exec=service_scout
-          Icon=service-scout
+          Icon=service_scout
           Terminal=false
           Categories=Network;Utility;
           StartupWMClass=io.github.tommcguire.service_scout
           EOF
           tar -czvf "${{ github.event.repository.name }}_linux_x64.tar.gz" -C build/linux/x64/release/bundle .
 
-      # Step 5c: Build & Package macOS (Universal Zip)
+      # Step 5c: Build & Package macOS (Universal Zip + service_scout_cli)
       - name: Build macOS
         if: matrix.target == 'macos'
         run: |
           flutter build macos --release --no-tree-shake-icons
+          dart build cli --target=bin/service_scout_cli.dart -o build/cli_macos
+          mkdir -p build/macos/Build/Products/Release/cli/bin build/macos/Build/Products/Release/cli/lib
+          cp build/cli_macos/bundle/bin/service_scout_cli build/macos/Build/Products/Release/cli/bin/service_scout_cli
+          cp build/cli_macos/bundle/lib/* build/macos/Build/Products/Release/cli/lib/
+          ln -sf cli/bin/service_scout_cli build/macos/Build/Products/Release/service_scout_cli
+          ./build/macos/Build/Products/Release/service_scout_cli version
           cd build/macos/Build/Products/Release
-          zip -r "$GITHUB_WORKSPACE/${{ github.event.repository.name }}_macos.zip" *.app
+          zip -r --symlinks "$GITHUB_WORKSPACE/${{ github.event.repository.name }}_macos.zip" *.app cli service_scout_cli
 
       # Step 6: Stash the archive as a temporary workflow artifact
       - name: Stash build asset
